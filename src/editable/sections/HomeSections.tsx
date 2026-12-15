@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import {
   ArrowRight, Bookmark, BriefcaseBusiness, Building2, Camera, ChevronRight, FileText, Image as ImageIcon,
-  MapPin, Megaphone, Search, ShieldCheck, Sparkles, Star, Truck, UserRound,
+  MapPin, Megaphone, Search, ShieldCheck, Sparkles, Truck, UserRound,
 } from 'lucide-react'
 import type { SitePost } from '@/lib/site-connector'
 import { getPostTaskKey, type HomeTimeSection } from '@/lib/task-data'
@@ -72,20 +72,6 @@ function categoryOf(post?: SitePost | null) {
   return (typeof content.category === 'string' && content.category) || post?.tags?.[0] || 'Featured'
 }
 
-function hashStr(value: string) {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-
-function ratingOf(post: SitePost) {
-  const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
-  const real = Number(content.rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  const h = hashStr(post.slug || post.id || post.title || 'x')
-  return Math.round((4.1 + (h % 8) / 10) * 10) / 10
-}
-
 function StatPill({ icon: Icon, children }: { icon: typeof Sparkles; children: ReactNode }) {
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-[#d7e6ef] bg-white px-4 py-2 text-sm font-bold text-[#12324a] shadow-[0_10px_30px_rgba(8,69,148,0.08)]">
@@ -119,9 +105,6 @@ function FeaturedHeroCard({ post, href }: { post?: SitePost; href: string }) {
           <div className="mt-6 flex flex-wrap gap-3">
             <span className="inline-flex items-center rounded-full bg-[#00a79d] px-5 py-3 text-sm font-extrabold text-white">
               View spotlight
-            </span>
-            <span className="inline-flex items-center rounded-full border border-white/25 px-5 py-3 text-sm font-bold text-white/85">
-              {post ? `${ratingOf(post).toFixed(1)} rated` : 'Updated daily'}
             </span>
           </div>
         </div>

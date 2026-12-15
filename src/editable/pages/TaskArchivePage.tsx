@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, FileText, Globe, MapPin, Phone, Search, Star, UserRound } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, FileText, Globe, MapPin, Phone, Search, UserRound } from 'lucide-react'
 import { buildTaskMetadata } from '@/lib/seo'
 import { CATEGORY_OPTIONS, normalizeCategory } from '@/lib/categories'
 import { fetchPaginatedTaskPosts, buildPostUrl } from '@/lib/task-data'
@@ -54,40 +54,6 @@ function pageHref(basePath: string, category: string, page: number) {
   if (page > 1) params.set('page', String(page))
   const query = params.toString()
   return query ? `${basePath}?${query}` : basePath
-}
-
-const hashStr = (value: string) => {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-
-const ratingOf = (post: SitePost) => {
-  const real = Number(getContent(post).rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  return Math.round((4 + (hashStr(post.slug || post.id || post.title || 'x') % 9) / 10) * 10) / 10
-}
-
-const reviewsOf = (post: SitePost) => {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return 8 + (hashStr((post.slug || post.title || 'x') + 'r') % 380)
-}
-
-function Stars({ post }: { post: SitePost }) {
-  const rating = ratingOf(post)
-  const filled = Math.round(rating)
-  return (
-    <div className="mt-3 flex items-center gap-2">
-      <span className="inline-flex items-center gap-[3px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star key={i} className={`h-4 w-4 ${i < filled ? 'fill-[var(--tk-accent)] text-[var(--tk-accent)]' : 'fill-[var(--tk-line)] text-[var(--tk-line)]'}`} />
-        ))}
-      </span>
-      <span className="text-sm font-bold text-[var(--tk-text)]">{rating.toFixed(1)}</span>
-      <span className="text-sm text-[var(--tk-muted)]">({reviewsOf(post)})</span>
-    </div>
-  )
 }
 
 export async function EditableTaskArchiveRoute({
@@ -274,7 +240,6 @@ function ArticleArchiveCard({ post, href, index }: { post: SitePost; href: strin
             <span className="text-[var(--tk-muted)]">No. {String(index + 1).padStart(2, '0')}</span>
           </div>
           <h2 className="editable-display mt-3 text-3xl font-extrabold leading-[1.02] tracking-[-0.04em]">{post.title}</h2>
-          <Stars post={post} />
           <p className="mt-3 line-clamp-3 text-sm leading-7 text-[var(--tk-muted)]">{getSummary(post)}</p>
           <CardArrow label="Read article" />
         </div>
@@ -296,7 +261,6 @@ function ListingArchiveCard({ post, href }: { post: SitePost; href: string }) {
         </div>
         <div className="min-w-0 flex-1">
           <h2 className="editable-display truncate text-2xl font-extrabold tracking-[-0.03em]">{post.title}</h2>
-          <Stars post={post} />
           <p className="mt-2 line-clamp-2 text-sm leading-7 text-[var(--tk-muted)]">{getSummary(post)}</p>
           <div className="mt-3 flex flex-wrap gap-3 text-xs font-bold text-[var(--tk-muted)]">
             {location ? <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> {location}</span> : null}
@@ -322,7 +286,6 @@ function ClassifiedArchiveCard({ post, href }: { post: SitePost; href: string })
           {condition ? <span className="rounded-full bg-[var(--tk-accent-soft)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--tk-accent)]">{condition}</span> : null}
         </div>
         <h2 className="editable-display mt-5 text-2xl font-extrabold leading-snug tracking-[-0.03em]">{post.title}</h2>
-        <Stars post={post} />
         <p className="mt-3 line-clamp-3 flex-1 text-sm leading-7 text-[var(--tk-muted)]">{getSummary(post)}</p>
         <div className="mt-6 flex items-center justify-between border-t border-[var(--tk-line)] pt-4 text-xs font-bold text-[var(--tk-muted)]">
           <span className="inline-flex items-center gap-1.5">{location ? <><MapPin className="h-3.5 w-3.5" /> {location}</> : 'Details inside'}</span>
@@ -377,7 +340,6 @@ function PdfArchiveCard({ post, href }: { post: SitePost; href: string }) {
           <span className="rounded-full border border-[var(--tk-line)] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[var(--tk-muted)]">{getCategory(post, 'Document')}</span>
         </div>
         <h2 className="editable-display mt-6 text-2xl font-extrabold leading-snug tracking-[-0.03em]">{post.title}</h2>
-        <Stars post={post} />
         <p className="mt-3 line-clamp-3 flex-1 text-sm leading-7 text-[var(--tk-muted)]">{getSummary(post)}</p>
         <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--tk-accent)]">Open document <Download className="h-4 w-4" /></span>
       </div>
@@ -396,7 +358,6 @@ function ProfileArchiveCard({ post, href }: { post: SitePost; href: string }) {
         </div>
         <h2 className="editable-display mt-5 text-xl font-extrabold tracking-[-0.03em]">{post.title}</h2>
         {role ? <p className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--tk-accent)]">{role}</p> : null}
-        <Stars post={post} />
         <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--tk-muted)]">{getSummary(post)}</p>
       </div>
     </Link>
